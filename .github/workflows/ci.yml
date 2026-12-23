@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Test and Windows check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Install MinGW toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64 zip
+      - name: Architecture fitness functions
+        run: make arch
+      - name: Unit tests
+        run: cargo test --lib --locked
+      - name: Type-check Windows target
+        run: cargo check --target x86_64-pc-windows-gnu --locked
+      - name: rustfmt
+        run: cargo fmt --all -- --check
+      - name: Clippy (host)
+        run: cargo clippy --lib --all-targets --locked -- -D warnings
+
+  clippy-windows:
+    name: Clippy (Windows target, non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Install MinGW toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+      - name: Clippy (Windows target)
+        run: cargo clippy --target x86_64-pc-windows-gnu --release --locked -- -D warnings
+
+  build:
+    name: Build and verify Windows executable
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+      - uses: Swatinem/rust-cache@v2
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64 zip
+      - name: Build
+        run: ./scripts/build.sh
+      - name: Verify imported DLLs
+        run: ./scripts/verify.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ichigo-unlock-windows-x86_64
+          path: |
+            dist/ichigo-unlock.exe
+            dist/ichigo-unlock.exe.sha256
+          retention-days: 90

@@ -1,0 +1,42 @@
+Ichigo
+Copyright (C) the Ichigo authors.
+
+Ichigo is a derivative work of KeqingUnlock
+(https://github.com/TwintailTeam/KeqingUnlock), Copyright (C) the
+TwintailTeam contributors, licensed under the GNU General Public License v3.
+
+The source tree, module structure, CLI parser, PE parser, pattern scanner,
+settings patchers and documentation were rewritten, but the unlocking
+techniques and per-game settings layouts originate from KeqingUnlock.
+As a derivative work, Ichigo is distributed under the same licence
+(GPL-3.0-only). See LICENSE.
+
+Petit Planet support is based on petit-fps-unlocker
+(https://github.com/capibawa/petit-fps-unlocker), MIT License, Copyright (c)
+2026 capibawa, which is itself based on genshin-fps-unlock
+(https://github.com/34736384/genshin-fps-unlock), MIT License, Copyright (c)
+2021-Present 34736384. The byte signatures and operand offsets used to find
+Unity's frame-pacing variables in UnityPlayer.dll (src/engine/unity_locator.rs)
+and the VSync handling originate from petit-fps-unlocker; Ichigo
+reimplements them in Rust and applies them with an external memory write
+instead of an injected DLL (docs/adr/0007-petit-planet-external-write.md).
+
+The MIT License text of petit-fps-unlocker:
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in
+    all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
